@@ -45,7 +45,7 @@ spec:
           image: registry.ankra.cloud/org-ebd4ef7e-c8d3-408e-b539-7a6443df77a0/compute:${{ ankra.image_tag }}
           imagePullPolicy: IfNotPresent
           args:
-            - --health-probe-bind-address=:8081
+            - --health-probe-bind-address=:8080
             - --leader-elect=false
             - --enable-management-controllers=false
             - --enable-cell-controllers=false
@@ -59,7 +59,7 @@ spec:
                 - ALL
           ports:
             - name: http
-              containerPort: 8081
+              containerPort: 8080
               protocol: TCP
           env:
             - name: ANKRA_RELEASE
