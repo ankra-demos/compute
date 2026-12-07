@@ -4,7 +4,7 @@ metadata:
   name: compute
   labels:
     app.kubernetes.io/name: compute
-automountServiceAccountToken: false
+automountServiceAccountToken: true
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -31,7 +31,7 @@ spec:
         app.kubernetes.io/name: compute
     spec:
       serviceAccountName: compute
-      automountServiceAccountToken: false
+      automountServiceAccountToken: true
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -44,6 +44,11 @@ spec:
         - name: compute
           image: registry.ankra.cloud/org-ebd4ef7e-c8d3-408e-b539-7a6443df77a0/compute:${{ ankra.image_tag }}
           imagePullPolicy: IfNotPresent
+          args:
+            - --health-probe-bind-address=:8081
+            - --leader-elect=false
+            - --enable-management-controllers=false
+            - --enable-cell-controllers=false
           securityContext:
             readOnlyRootFilesystem: true
             allowPrivilegeEscalation: false
@@ -54,7 +59,7 @@ spec:
                 - ALL
           ports:
             - name: http
-              containerPort: 8443
+              containerPort: 8081
               protocol: TCP
           env:
             - name: ANKRA_RELEASE
@@ -94,14 +99,15 @@ spec:
             periodSeconds: 2
             timeoutSeconds: 3
           livenessProbe:
-            tcpSocket:
+            httpGet:
+              path: /healthz
               port: http
             failureThreshold: 5
             periodSeconds: 10
             timeoutSeconds: 3
           readinessProbe:
             httpGet:
-              path: /healthz
+              path: /readyz
               port: http
             periodSeconds: 5
             timeoutSeconds: 3
